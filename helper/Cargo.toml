@@ -1,0 +1,25 @@
+[package]
+name = "helper"
+description = "aterm-helper: small server program that keeps terminal sessions alive over SSH drops."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "aterm-helper"
+path = "src/main.rs"
+
+[dependencies]
+core-common.workspace = true
+core-helper-proto.workspace = true
+core-pty.workspace = true
+rustix = { workspace = true, features = ["event", "process", "system"] }
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

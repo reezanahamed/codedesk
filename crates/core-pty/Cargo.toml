@@ -1,0 +1,27 @@
+[package]
+name = "core-pty"
+description = "Terminal sessions: PtyBackend trait, local PTY, session manager, output batching."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+core-common.workspace = true
+portable-pty = "0.9.0"
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+# Both are already built for portable-pty / tauri; they avoid `unsafe` (decision #140).
+filedescriptor = "0.8.3"
+rustix = { workspace = true, features = ["event", "process"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

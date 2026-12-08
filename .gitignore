@@ -1,0 +1,23 @@
+# deps / build
+node_modules/
+target/
+dist/
+dist-ssr/
+src-tauri/gen/schemas/
+tools/perf-baseline/gen/schemas/
+*.local
+
+# logs
+*.log
+
+# secrets
+.env
+.env.*
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sw?
+.claude/settings.local.json

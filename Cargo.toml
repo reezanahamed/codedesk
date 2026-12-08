@@ -1,0 +1,81 @@
+[workspace]
+resolver = "3"
+members = ["src-tauri", "crates/*", "helper", "tools/*"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+license = "MIT"
+
+[workspace.dependencies]
+# internal crates
+core-agents = { path = "crates/core-agents" }
+core-common = { path = "crates/core-common" }
+core-config = { path = "crates/core-config" }
+core-helper-proto = { path = "crates/core-helper-proto" }
+core-pty = { path = "crates/core-pty" }
+core-ssh = { path = "crates/core-ssh" }
+core-fs = { path = "crates/core-fs" }
+core-git = { path = "crates/core-git" }
+core-usage = { path = "crates/core-usage" }
+
+# external crates
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tracing-appender = "0.2.5"
+notify = "9.0.0"
+base64 = "0.23.1"
+time = { version = "0.3.55", features = ["parsing"] }
+russh = { version = "0.65.4", default-features = false, features = ["flate2", "ring", "rsa"] }
+keyring = "4.2.0"
+russh-sftp = { version = "4.0.0", features = ["raw-string"] }
+postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
+rustix = "1.1.6"
+sha2 = "0.11.3"
+hmac = "0.13.0"
+sha1 = "0.11.0"
+zeroize = "1.9.2"
+tokio = { version = "1.54.1", features = ["macros", "net", "rt", "sync", "time"] }
+tauri = { version = "2.13.0", features = [] }
+tauri-build = { version = "2.8.0", features = [] }
+
+# test-only
+tempfile = "3.27.0"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+print_stdout = "warn"
+
+[profile.release]
+# Small, fast release binaries (perf budget: AppImage <= 25 MB).
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.perf]
+# `pnpm perf` (tech-spec §8): release speed without the long LTO build, and debug
+# assertions on, which the E2E test plugin needs (decision #230). Never shipped.
+inherits = "release"
+lto = false
+codegen-units = 16
+debug-assertions = true
+strip = false
+
+[profile.helper]
+# aterm-helper is embedded twice in the app and uploaded to servers. No `panic = "abort"`:
+# a bug in one terminal must not end all the others.
+inherits = "release"
+opt-level = "z"

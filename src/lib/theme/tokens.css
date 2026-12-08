@@ -1,0 +1,272 @@
+/*
+ * Design tokens — the single source of truth for UI design values (ui-spec §4).
+ * Never hard-code a color, size or timing in a component: use a variable from here.
+ * The typed list of names lives in theme.ts; a test keeps both files in sync.
+ */
+:root {
+  /* ---- Colors ---- */
+  --bg-base: #141413;
+  --bg-panel: #1a1a19;
+  --bg-viewer: #171716;
+  --bg-hover: #222220;
+  --bg-selected: #2a2a28;
+  --bg-menu: #1e1e1c;
+  --border: #2a2a28;
+  --border-strong: #3a3a37;
+  --guide: #2f2f2c;
+  --text: #e8e6e1;
+  --text-muted: #9a978f;
+  --text-dim: #85827b;
+  --dir: #7aa7d9;
+  --success: #8fbf73;
+  --warning: #e0b04f;
+  --danger: #e48a8a;
+  --dot-off: #5f5d58;
+  --overlay: rgba(8, 8, 7, 0.62);
+  /* Raised tile behind icons (active activity button, welcome rows) — from the mockup. */
+  --bg-raised: #262624;
+  /* Bar over the terminal (restored, not installed, connection lost). */
+  --bg-banner: #1b1a18;
+  /* Tinted popups (agent "needs you" = warning, error toast = danger). */
+  --bg-warning: #1e1c17;
+  --border-warning: #4a3f2a;
+  --bg-danger: #1f1817;
+  --border-danger: #6a3a3a;
+
+  /* Terminal (ui-spec §4: ANSI palette). Built from the UI colors above so agent
+     output matches the app; bright-black stays >= 4.5:1 on --bg-base (zsh hints). */
+  --terminal-cursor: #e8e6e1;
+  --terminal-cursor-text: #141413;
+  /* The selection follows the accent (--accent-selection, 12.24). */
+  --terminal-selection: var(--accent-selection);
+  --terminal-selection-inactive: rgba(154, 151, 143, 0.22);
+  /* Find in terminal: xterm.js needs opaque #rrggbb colors for match highlights. */
+  --terminal-find-match: #4a3f2a;
+  --terminal-find-active: #7a4430;
+  --ansi-black: #3a3a37;
+  --ansi-red: #e48a8a;
+  --ansi-green: #8fbf73;
+  --ansi-yellow: #e0b04f;
+  --ansi-blue: #7aa7d9;
+  --ansi-magenta: #c49bd9;
+  --ansi-cyan: #6fc2c0;
+  --ansi-white: #c9c6bf;
+  --ansi-bright-black: #85827b;
+  --ansi-bright-red: #f0a3a3;
+  --ansi-bright-green: #a8d68c;
+  --ansi-bright-yellow: #f0c66a;
+  --ansi-bright-blue: #98bfe8;
+  --ansi-bright-magenta: #d8b4ea;
+  --ansi-bright-cyan: #8fd8d6;
+  --ansi-bright-white: #f5f3ee;
+
+  /* Viewer syntax colors: same family as the terminal palette, so code looks alike
+     in both (all >= 4.5:1 on --bg-viewer). */
+  --syntax-keyword: var(--ansi-magenta);
+  --syntax-string: var(--ansi-green);
+  --syntax-number: var(--ansi-yellow);
+  --syntax-function: var(--ansi-blue);
+  --syntax-type: var(--ansi-cyan);
+  --syntax-tag: var(--ansi-red);
+  --syntax-comment: var(--text-dim);
+  --syntax-punctuation: var(--text-muted);
+  /* Line a terminal link jumped to. */
+  --viewer-target-line: var(--bg-selected);
+  /* Checkerboard behind images (mockup screen 8). */
+  --checker-dark: #1c1c1b;
+  --checker-light: #242423;
+
+  /* Accent presets (user setting, ui-spec §4). The active one is copied into --accent. */
+  --accent-orange: #d97757;
+  --accent-orange-hover: #e8957a;
+  --accent-amber: #e0a04f;
+  --accent-amber-hover: #ebb877;
+  --accent-blue: #7aa7d9;
+  --accent-blue-hover: #9cbfe5;
+  --accent-green: #8fbf73;
+  --accent-green-hover: #aad295;
+  /* Each accent at 32% for selected text (terminal and viewer). */
+  --accent-orange-selection: rgba(217, 119, 87, 0.32);
+  --accent-amber-selection: rgba(224, 160, 79, 0.32);
+  --accent-blue-selection: rgba(122, 167, 217, 0.32);
+  --accent-green-selection: rgba(143, 191, 115, 0.32);
+  --accent: var(--accent-orange);
+  --accent-hover: var(--accent-orange-hover);
+  --accent-selection: var(--accent-orange-selection);
+  --focus-ring: var(--accent);
+  /* Text on accent / danger filled buttons. */
+  --text-on-accent: var(--bg-base);
+
+  /* Parts of claude's context (popup above the status bar). */
+  --context-messages: var(--accent-orange);
+  --context-tools: var(--ansi-green);
+  --context-mcp: var(--ansi-blue);
+  --context-skills: var(--ansi-yellow);
+  --context-prompt: var(--ansi-magenta);
+  --context-memory: var(--text-dim);
+  --context-other: var(--ansi-cyan);
+  --context-buffer: var(--dot-off);
+  --context-free: var(--bg-selected);
+
+  /* ---- Typography ---- */
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-ui: 'Inter', system-ui, sans-serif;
+
+  /* Size scale (px values used by the approved mockups). */
+  --font-size-2xs: 10.5px;
+  --font-size-xs: 11px;
+  --font-size-sm: 11.5px;
+  --font-size-md: 12px;
+  --font-size-code: 12.5px;
+  --font-size-base: 13px;
+  --font-size-lg: 14px;
+  --font-size-display: 30px;
+  --font-size-title: 16px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --letter-spacing-tight: -0.01em;
+  --font-weight-semibold: 600;
+
+  /* Per-use sizes (ui-spec §4 Typography table). */
+  --terminal-font-size: var(--font-size-base);
+  --terminal-line-height: 22px;
+  --file-row-font-size: var(--font-size-code);
+  --file-row-height: 24px;
+  --viewer-font-size: var(--font-size-code);
+  --viewer-line-height: 21px;
+  --tab-font-size: var(--font-size-base);
+  --ui-font-size: var(--font-size-base);
+  --dialog-title-font-size: var(--font-size-title);
+  --dialog-title-font-weight: var(--font-weight-semibold);
+
+  /* ---- Spacing ---- */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-22: 22px;
+
+  --space-28: 28px;
+  --space-48: 48px;
+
+  /* ---- Layout regions (ui-spec §3). Resizable widths live in constants.ts. ---- */
+  --titlebar-height: 36px;
+  --activity-width: 48px;
+  --tabbar-height: 38px;
+  --statusbar-height: 26px;
+  --panel-header-height: 34px;
+  --viewer-header-height: 38px;
+  --usage-header-height: 30px;
+  --terminal-padding-y: var(--space-18);
+  --terminal-padding-x: var(--space-22);
+  --find-input-width: 220px;
+  --port-input-width: 80px;
+  --line-number-width: 40px;
+  --image-frame-min: 220px;
+  --checker-size: 16px;
+  --splitter-hit-width: 6px;
+
+  /* ---- Control sizes (from the mockups) ---- */
+  --control-xs: 22px;
+  --control-sm: 24px;
+  --control-md: 28px;
+  --control-lg: 32px;
+  --control-xl: 40px;
+  --button-height-sm: 28px;
+  --button-height-md: 32px;
+  --window-button-width: 32px;
+  --tab-new-width: 34px;
+  --icon-xs: 12px;
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 18px;
+  --icon-xl: 20px;
+  --icon-2xl: 28px;
+  --dot-size: 7px;
+  --dot-size-md: 8px;
+  --dot-size-lg: 9px;
+  --dot-size-xl: 14px;
+  /* The CodeDesk mark (BrandMark): title bar, welcome screen. */
+  --brand-mark-size-sm: 18px;
+  --brand-mark-size-lg: 40px;
+  --usage-bar-height: 6px;
+  --usage-label-width: 34px;
+  --context-meter-width: 48px;
+  --context-bar-height: 8px;
+  --context-swatch-size: 10px;
+  --context-percent-width: 46px;
+  --agent-row-height: 36px;
+  --agent-name-width: 70px;
+  --welcome-tile-size: 34px;
+  /* Settings page (mockup screen 4). */
+  --settings-nav-width: 190px;
+  --settings-control-height: 30px;
+  --settings-title-font-size: 18px;
+  --settings-nav-title-font-size: 15px;
+  --settings-label-font-size: 13.5px;
+  --switch-width: 38px;
+  --switch-height: 22px;
+  --switch-knob-size: 16px;
+  --stepper-button-width: 30px;
+  --stepper-value-width: 34px;
+  --swatch-size: 26px;
+
+  /* ---- Floating surfaces ---- */
+  --popup-width: 340px;
+  --session-popup-width: 372px;
+  --session-popup-offset-right: 14px;
+  --session-popup-offset-bottom: 36px;
+  --popup-offset-right: 20px;
+  --popup-offset-bottom: 42px;
+  --menu-width: 330px;
+  --menu-item-height: 32px;
+  --menu-item-height-sm: 30px;
+  --dialog-min-width: 420px;
+  --dialog-max-width: 560px;
+  --dialog-list-max-height: 50vh;
+  /* Server folder picker (screen 19). */
+  --picker-width: 480px;
+  --picker-input-height: 34px;
+  /* A row in a dialog's list (close-app warning, screen 6). */
+  --dialog-row-height: 34px;
+  --picker-row-height: 28px;
+  --picker-list-max-height: 30vh;
+  --welcome-width: 540px;
+  --tooltip-max-width: 260px;
+  --tooltip-delay: 500ms;
+  --z-splitter: 10;
+  --z-menu: 100;
+  --z-popup: 200;
+  --z-dialog: 300;
+  --z-tooltip: 400;
+
+  /* ---- Radius ---- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-round: 50%;
+
+  /* ---- Borders & focus ---- */
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+
+  /* ---- Motion ---- */
+  --dur-fast: 100ms;
+
+  /* ---- Drag ---- */
+  --drag-opacity: 0.6;
+
+  /* ---- Terminal without a connection (mockup screen 21) ---- */
+  --offline-opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+  }
+}

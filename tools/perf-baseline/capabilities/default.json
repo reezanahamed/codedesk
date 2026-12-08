@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "No permissions: the page only has to show.",
+  "windows": ["main"],
+  "permissions": []
+}

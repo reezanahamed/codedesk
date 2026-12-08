@@ -1,0 +1,18 @@
+[package]
+name = "perf-baseline"
+description = "An empty Tauri window: what WebKitGTK alone costs, the baseline for `pnpm perf`. Never shipped."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+tauri.workspace = true
+# The same test server as the app's `e2e` feature, so `pnpm perf` measures both alike.
+tauri-plugin-wdio-webdriver = "=2.0.0-next.1"
+
+[lints]
+workspace = true

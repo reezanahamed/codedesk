@@ -1,0 +1,69 @@
+name: Release
+
+# A version tag (v1.2.3) builds the Linux bundles and publishes a GitHub Release,
+# only in the public repo (decision #258). Started by hand ("Run workflow"), it
+# only builds the bundles and keeps them as a download of the run: a test of the
+# release build anywhere, incl. the private repo.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  PUBLIC_REPO: reezanahamed/codedesk
+  # Signs the update files (13.7). The key stays with the user; only the repo's
+  # Actions secrets hold a copy.
+  TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+  TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+jobs:
+  linux:
+    # Ubuntu 22.04: the bundles then run on systems with glibc 2.35 or newer.
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Packages for the AppImage
+        run: sudo apt-get install -y patchelf xdg-utils
+
+      - name: The tag matches the app version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.name == "app") | .version')
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} but the app version is ${version}"
+            exit 1
+          fi
+
+      - name: Build the helper for servers (the app embeds it)
+        run: pnpm build:helper
+
+      - name: Build the bundles and publish the release
+        if: github.ref_type == 'tag' && github.repository == env.PUBLIC_REPO
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tauriScript: pnpm tauri
+          tagName: ${{ github.ref_name }}
+          releaseName: CodeDesk ${{ github.ref_name }}
+          releaseBody: See CHANGELOG.md for what is new.
+          releaseDraft: true
+
+      - name: Build the bundles (test, no release)
+        if: github.ref_type != 'tag' || github.repository != env.PUBLIC_REPO
+        run: pnpm tauri build
+      - name: Keep the bundles as a download of this run
+        if: github.ref_type != 'tag' || github.repository != env.PUBLIC_REPO
+        uses: actions/upload-artifact@v7
+        with:
+          name: codedesk-linux-bundles
+          path: |
+            target/release/bundle/deb/*.deb*
+            target/release/bundle/rpm/*.rpm*
+            target/release/bundle/appimage/*.AppImage*
+          retention-days: 7

@@ -1,0 +1,33 @@
+name: Setup
+description: Tauri Linux packages, pnpm + Node, Rust with the helper targets, caches, JS dependencies
+runs:
+  using: composite
+  steps:
+    # The runner has ~14 GB free; a debug + release + musl build fills it. These
+    # preinstalled tools are unused here (~25 GB).
+    - name: Free disk space
+      shell: bash
+      run: |
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+          /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+        df -h / | tail -1
+    - name: System packages (Tauri Linux prerequisites, sshd for the SSH tests, xvfb for E2E)
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+          libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
+          openssh-server xvfb
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: pnpm
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        components: clippy, rustfmt
+        targets: x86_64-unknown-linux-musl, aarch64-unknown-linux-musl
+    - uses: Swatinem/rust-cache@v2
+    - name: Install JS dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile

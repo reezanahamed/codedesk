@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Smaller debug builds (tests, E2E app): line numbers in backtraces are enough.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  # The SSH tests start a real sshd; here they fail instead of skipping without one.
+  CODEDESK_REQUIRE_SSHD: '1'
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Lint (ESLint, Prettier, svelte-check, tsc)
+        run: pnpm lint
+      - name: Nothing private in the public copy
+        run: scripts/publish-public.sh check && scripts/publish-public.test.sh
+      - name: Test (Vitest)
+        run: pnpm test
+      - name: Build frontend
+        run: pnpm build
+
+      - name: Build the helper for servers (the app embeds it)
+        run: pnpm build:helper
+
+      - name: rustfmt
+        run: cargo fmt --all -- --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: cargo test (incl. SSH against a real sshd)
+        run: cargo test --workspace
+
+      - name: Build app (release, no installer)
+        run: pnpm tauri build --no-bundle
+
+  e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Build the helper for servers (the app embeds it)
+        run: pnpm build:helper
+      - name: E2E in the real app (virtual screen)
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1600x1000x24" pnpm e2e

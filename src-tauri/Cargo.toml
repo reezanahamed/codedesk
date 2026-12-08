@@ -1,0 +1,61 @@
+[package]
+name = "app"
+description = "Desktop app: thin Tauri glue (commands, events, state) over the core crates."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# The program is `codedesk` (decision #251); the package stays `app` (`cargo -p app`).
+[[bin]]
+name = "codedesk"
+path = "src/main.rs"
+
+[build-dependencies]
+sha2.workspace = true
+tauri-build.workspace = true
+
+[dependencies]
+core-agents.workspace = true
+core-common.workspace = true
+core-config.workspace = true
+core-fs.workspace = true
+core-git.workspace = true
+core-pty.workspace = true
+core-ssh.workspace = true
+core-usage.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tauri.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender.workspace = true
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-clipboard-manager = "2.5.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-notification = "2.8.1"
+tauri-plugin-window-state = "2.5.1"
+tauri-plugin-updater = "2.10.1"
+# Only for the end-to-end tests (`pnpm e2e`), never in a release (decision #230).
+tauri-plugin-wdio-webdriver = { version = "=2.0.0-next.1", optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Already in the app through GTK: finds a text editor for the settings file (12.24).
+gio = "0.22.11"
+
+[features]
+# A WebDriver server inside the app for the end-to-end tests. Debug builds only.
+e2e = ["dep:tauri-plugin-wdio-webdriver"]
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in CodeDesk doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+      placeholder: |
+        1. Open a folder
+        2. Run `claude` in a tab
+        3. …
+  - type: input
+    id: version
+    attributes:
+      label: CodeDesk version
+      description: At the bottom of the Settings list, or in the name of the file you installed.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Linux distribution and desktop
+      placeholder: Ubuntu 24.04, GNOME, Wayland
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options: [.deb, .rpm, AppImage, Built from source]
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The end of the newest file in `~/.local/share/dev.codedesk.desktop/logs/`. Remove anything private first.
+      render: text
